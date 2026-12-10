@@ -67,6 +67,12 @@ the Starknet Governor can drive. Nothing in this directory deploys or sends anyt
   The company key calls `completeOwnershipHandover(proxy)` only after observing it, inside the 48 h window.
 - Monitor `OwnershipTransferred` and `OwnershipHandoverRequested` on Positions/Orders on both chains, the proxy's
   `Executed(messageId, callCount)` event (AMB message id, or the Fx `stateId`), and bridge deprecation notices.
+- The monitor runs as the scheduled Cloudflare Worker [`infra/wave4-monitor`](../infra/wave4-monitor/README.md)
+  (`https://wave4-monitor.ekubo.org`, every 5 min, post-P3 rules M1–M18). `GET /status` returns `200
+  wave4-monitor-ok` only while every chain is scanned within 30 min and no P1/P2 finding is active; the
+  Cloudflare Health Check `wave4-proxy-monitor` on `ekubo.org` polls it every 60 s from ENAM and NEAS.
+  `GET /summary` feeds the weekly bridge deprecation digest. Reviewed P1/P2 events are acknowledged by adding
+  their key to `acknowledgedFindings` in `infra/wave4-monitor/src/config.ts` and redeploying.
 
 ## Tests
 
